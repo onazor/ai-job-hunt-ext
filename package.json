@@ -1,0 +1,16 @@
+{
+  "name": "ai-job-hunt-ext",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Browser extension that autofills job applications and writes tailored answers with Claude",
+  "scripts": {
+    "build": "esbuild src/background.js src/content/content.js src/sidepanel/sidepanel.js src/profile/profile.js --bundle --format=iife --platform=browser --target=chrome114 --outbase=src --outdir=extension/dist",
+    "watch": "npm run build -- --watch"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.20.0"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2"
+  }
+}

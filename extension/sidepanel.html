@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Job Apply Assistant</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body class="panel">
+  <header class="panel-head">
+    <strong>Job Apply Assistant</strong>
+    <button id="profileBtn" class="link">Manage profile</button>
+  </header>
+
+  <section class="card job-card">
+    <div id="jobInfo" class="muted">No job read yet.</div>
+    <div class="row">
+      <button id="readJobBtn" class="secondary small">Read job posting from page</button>
+      <button id="pasteJobBtn" class="link small">or paste it</button>
+    </div>
+    <div id="pasteBox" hidden>
+      <textarea id="pasteText" rows="5" placeholder="Paste the job title, company, and description here"></textarea>
+      <button id="usePasteBtn" class="small">Use this job description</button>
+    </div>
+  </section>
+
+  <nav class="actions">
+    <button data-action="autofill">Autofill application</button>
+    <button data-action="responses">Generate responses</button>
+    <button data-action="cover">Cover letter</button>
+    <button data-action="review" class="secondary">Review fields</button>
+  </nav>
+
+  <div id="status" class="status" hidden></div>
+  <main id="view"></main>
+
+  <footer class="panel-foot muted">
+    Nothing is ever submitted for you. Check every field before you click Submit.
+    <button id="clearBtn" class="link small">Clear highlights</button>
+  </footer>
+
+  <script src="dist/sidepanel/sidepanel.js"></script>
+</body>
+</html>

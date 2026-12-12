@@ -1,0 +1,13 @@
+{
+  "manifest_version": 3,
+  "name": "Job Apply Assistant",
+  "version": "0.1.0",
+  "description": "Autofill job applications from your profile and write tailored answers and cover letters with AI.",
+  "minimum_chrome_version": "114",
+  "permissions": ["storage", "sidePanel", "scripting"],
+  "host_permissions": ["<all_urls>"],
+  "background": { "service_worker": "dist/background.js" },
+  "side_panel": { "default_path": "sidepanel.html" },
+  "action": { "default_title": "Open Job Apply Assistant" },
+  "options_page": "profile.html"
+}

@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Manage Profile · Job Apply Assistant</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body class="profile-page">
+  <main class="profile">
+    <header class="page-head">
+      <h1>Your profile</h1>
+      <p class="muted">This is the source of truth for every application. It is stored only in this browser.</p>
+    </header>
+
+    <section class="card">
+      <h2>Résumé</h2>
+      <p class="muted">Upload your résumé to attach it to applications. Import fills the empty fields below from it.</p>
+      <div class="row">
+        <input type="file" id="resumeFile" accept=".pdf,.doc,.docx,.txt">
+        <span id="resumeName" class="muted"></span>
+      </div>
+      <label>Résumé text (used by the AI; paste it here if your file is not a PDF)
+        <textarea data-key="resumeText" rows="6"></textarea>
+      </label>
+      <button id="importBtn" class="secondary">Import profile from résumé (AI)</button>
+    </section>
+
+    <section class="card">
+      <h2>Personal</h2>
+      <div class="grid">
+        <label>First name <input data-key="firstName"></label>
+        <label>Last name <input data-key="lastName"></label>
+        <label>Email <input data-key="email" type="email"></label>
+        <label>Phone <input data-key="phone" type="tel"></label>
+        <label class="wide">Street address <input data-key="address"></label>
+        <label>City <input data-key="city"></label>
+        <label>State / Province <input data-key="state"></label>
+        <label>Postal code <input data-key="postalCode"></label>
+        <label>Country <input data-key="country"></label>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Links</h2>
+      <div class="grid">
+        <label>LinkedIn <input data-key="linkedin" type="url"></label>
+        <label>GitHub <input data-key="github" type="url"></label>
+        <label class="wide">Portfolio / website <input data-key="portfolio" type="url"></label>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Professional</h2>
+      <div class="grid">
+        <label>Current or target job title <input data-key="currentTitle"></label>
+        <label>Years of experience <input data-key="yearsExperience"></label>
+        <label class="wide">Professional summary <textarea data-key="summary" rows="3"></textarea></label>
+        <label class="wide">Skills (comma separated) <textarea data-key="skills" rows="3"></textarea></label>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="section-head"><h2>Employment history</h2><button class="secondary small" data-add="experience">+ Add job</button></div>
+      <p class="muted">Newest first. The first entry is used for "current employer" fields.</p>
+      <div id="experience"></div>
+    </section>
+
+    <section class="card">
+      <div class="section-head"><h2>Education</h2><button class="secondary small" data-add="education">+ Add school</button></div>
+      <div id="education"></div>
+    </section>
+
+    <section class="card">
+      <h2>Preferences and eligibility</h2>
+      <div class="grid">
+        <label>Salary expectation <input data-key="salary" placeholder="e.g. 90,000 USD per year"></label>
+        <label>Availability / start date <input data-key="availability" placeholder="e.g. 2 weeks notice"></label>
+        <label>Authorized to work where you are applying?
+          <select data-key="workAuthorization"><option value=""></option><option>Yes</option><option>No</option></select></label>
+        <label>Requires visa sponsorship?
+          <select data-key="sponsorship"><option value=""></option><option>Yes</option><option>No</option></select></label>
+        <label>Willing to relocate?
+          <select data-key="relocate"><option value=""></option><option>Yes</option><option>No</option></select></label>
+        <label>Work preference
+          <select data-key="workPreference"><option value=""></option><option>Remote</option><option>Hybrid</option><option>On-site</option><option>Flexible</option></select></label>
+        <label class="wide">Other information for the AI
+          <textarea data-key="extraInfo" rows="4" placeholder="Anything that often comes up: certifications, languages, how you heard about jobs, pronouns, preferred answers..."></textarea></label>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>AI settings</h2>
+      <p class="muted">Your key is stored only in this browser and sent only to api.anthropic.com. Email, phone, street address, and salary are never sent to the AI.</p>
+      <div class="grid">
+        <label>Anthropic API key <input id="apiKey" type="password" autocomplete="off" placeholder="sk-ant-..."></label>
+        <label>Model
+          <select id="model">
+            <option value="claude-opus-5-5">Claude Opus 5.5 (best quality)</option>
+            <option value="claude-sonnet-5-5">Claude Sonnet 5.5 (faster, cheaper)</option>
+            <option value="claude-haiku-5-5">Claude Haiku 5.5 (fastest, cheapest)</option>
+          </select></label>
+      </div>
+    </section>
+  </main>
+
+  <footer class="save-bar">
+    <span id="status" class="muted"></span>
+    <button id="saveBtn">Save profile</button>
+  </footer>
+
+  <template id="experience-tpl">
+    <div class="entry grid">
+      <label>Company <input data-field="company"></label>
+      <label>Job title <input data-field="title"></label>
+      <label>Location <input data-field="location"></label>
+      <label>Start <input data-field="startDate" placeholder="e.g. Jan 2022"></label>
+      <label>End <input data-field="endDate" placeholder="e.g. Present"></label>
+      <label class="wide">What you did and achieved <textarea data-field="description" rows="3"></textarea></label>
+      <button class="link danger" data-remove>Remove</button>
+    </div>
+  </template>
+
+  <template id="education-tpl">
+    <div class="entry grid">
+      <label>School <input data-field="school"></label>
+      <label>Degree <input data-field="degree"></label>
+      <label>Field of study <input data-field="field"></label>
+      <label>Start <input data-field="startDate"></label>
+      <label>End / graduation <input data-field="endDate"></label>
+      <button class="link danger" data-remove>Remove</button>
+    </div>
+  </template>
+
+  <script src="dist/profile/profile.js"></script>
+</body>
+</html>
