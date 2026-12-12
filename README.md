@@ -86,7 +86,6 @@ src/
 - Custom JavaScript dropdowns (some Workday / Greenhouse widgets) get the value typed in, but you may need to pick it from their list. These fields are marked "please confirm".
 - Résumé import from a file reads PDFs only. For Word files, paste the text into the résumé text box.
 - Only the first education and employment entries are used for single "school" / "current employer" fields. Repeating "add another job" sections are not expanded automatically.
-- There are no icons yet. The browser shows a letter instead.
 
 ## Ideas for later
 
