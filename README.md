@@ -1,6 +1,6 @@
 # Job Apply Assistant (browser extension)
 
-Fills in job applications from your saved profile and uses Claude to write cover letters and answers to open-ended questions. Works in Chrome and Edge (version 114 or newer). It never submits an application for you.
+Fills in job applications from your saved profile and uses AI (Claude or OpenAI) to write cover letters and answers to open-ended questions. Works in Chrome and Edge (version 114 or newer). It never submits an application for you.
 
 ## Setup
 
@@ -12,24 +12,29 @@ npm run build        # or: npm run watch (rebuilds when files change)
 1. Open `chrome://extensions` (or `edge://extensions`) and turn on **Developer mode**.
 2. Click **Load unpacked** and pick the `extension/` folder.
 3. Click the extension's toolbar icon. A side panel opens.
-4. Click **Manage profile**, add your details and your Anthropic API key, then click **Save profile**.
-   Tip: upload a PDF résumé and click **Import profile from résumé (AI)** to fill most fields for you.
+4. Click **Profile** (top right), add your details, and under **AI settings** add a Claude (Anthropic) key, an OpenAI key, or both. Click **Test the key** to check each one, then **Save profile** (or press Ctrl/Cmd + S).
+   Tip: choose a PDF résumé and click **Fill empty fields from résumé** to fill most of the profile for you.
 
 After changing code, run `npm run build` and click the reload icon on the extension card.
 
 ## How to use
 
-On a job application page, open the side panel:
+On a job application page, open the side panel. It has four tabs, and nothing runs until you click the main button in a tab:
 
-| Button | What it does |
+| Tab | What it does |
 |---|---|
-| **Autofill application** | Fills every field it recognizes from your profile (text, dropdowns, radio buttons, checkboxes, résumé upload). Green outline = filled, orange = please check. Fields that already have a value are never overwritten. |
-| **Generate responses** | Asks the AI to answer the remaining fields (open-ended questions, unusual dropdowns). When your profile lacks the information, it asks you instead of guessing. You review, edit, and insert each answer. |
-| **Cover letter** | Writes a letter for this job from your real experience. Edit it, regenerate with instructions, copy it, or insert it (or attach it as a .txt file) into the form. |
-| **Review fields** | Lists every field and its current value and flags empty required fields. Click a row to jump to it. |
+| **Autofill** | **Fill this page** fills every field it recognizes from your profile (text, dropdowns, radio buttons, checkboxes, résumé upload). On the page, a solid blue outline means filled and a dashed red one means please check it. Fields that already have a value are never overwritten. |
+| **Answers** | **Write answers** asks the AI to answer the remaining fields (open-ended questions, unusual dropdowns). When your profile lacks the information, it asks you instead of guessing. You read, edit and insert each answer. |
+| **Cover letter** | **Write cover letter** writes a letter for this job from your own experience. Edit it, write it again with notes, copy it, or insert it (or attach it as a .txt file) into the form. |
+| **Review** | Lists every field and its current value and points out empty required fields. Click a row to jump to it. |
 
-**Multi-step forms:** run Autofill again on each step. The side panel stays open while you move through the steps.
-**Job details:** the AI reads the job posting from the current page. If the application page doesn't show the description, open the posting first and click **Read job posting from page**, or paste the description. The job stays selected until you read a new one.
+**Forms with several steps:** run Autofill again on each step. The side panel stays open while you move through the steps.
+**Job details:** the AI reads the job posting from the current page. If the application page doesn't show the description, open the posting first and click **Read job from page**, or paste the description. The job stays picked until you read a new one.
+
+## Design and writing
+
+- The look follows the "chan" design system: monochrome stone grays, Poppins for text and IBM Plex Mono for figures and states, hairline rules instead of cards, no shadows, gradients or animations, and words instead of icons. Both fonts are bundled in `extension/fonts/`, so the extension never loads anything from Google.
+- The AI prompts ask for plain, specific, first-person writing: normal sentences, real details from your profile, no em dashes, and none of the words that make text sound machine-written (excited, passionate, leverage, seamless, and so on). Any em dash that still comes back is replaced in code.
 
 ## Architecture
 
@@ -48,7 +53,7 @@ src/
     matcher.js             maps labels to profile keys ("Surname" -> lastName)
     filler.js              sets values so React/Vue forms notice, matches dropdown options, highlights
   lib/
-    ai.js                  every Claude call and prompt
+    ai.js                  every AI call and prompt (Claude + OpenAI, with backup)
     page.js                runs content-script actions in all frames of the active tab
     storage.js             profile and settings in chrome.storage.local
   sidepanel/sidepanel.js   side panel logic
@@ -57,22 +62,23 @@ src/
 
 **How filling works:** rule-based matching runs first, because it is instant, free, and predictable. It checks the field's `autocomplete` attribute, then its label, then its `name`/`id`. Anything it can't match goes to the AI in a single request, along with the field's options, so dropdown answers always come from the real list of choices.
 
-**Why the side panel calls the API directly:** the side panel is an extension page, so it can call `api.anthropic.com` with the official SDK. No server is needed. Your key never touches the web page.
+**Why the side panel calls the API directly:** the side panel is an extension page, so it can call `api.anthropic.com` and `api.openai.com` with the official SDKs. No server is needed. Your key never touches the web page.
 
-**Tech stack:** plain JavaScript, Manifest V3, `@anthropic-ai/sdk`, esbuild (bundling only). No UI framework.
+**Tech stack:** plain JavaScript, Manifest V3, `@anthropic-ai/sdk`, `openai`, esbuild (bundling only). No UI framework.
 
 ## Privacy
 
 - The profile, résumé, and API key are stored in `chrome.storage.local`. They stay on this device and are not synced. They are not encrypted at rest, so anyone with access to your browser profile could read them.
-- Only what the AI needs is sent to Anthropic: your name, city/country, work history, education, skills, links, résumé text, preferences, and "Other information". Email, phone, street address, and salary are **never** sent. These are filled locally by the rule-based matcher.
+- Only what the AI needs is sent to the AI provider (Anthropic or OpenAI): your name, city/country, work history, education, skills, links, résumé text, preferences, and "Other information". Email, phone, street address, and salary are **never** sent. These are filled locally by the rule-based matcher.
 - If your résumé text includes contact details, those are sent as part of it.
 - The content script only runs when you click a button. It never clicks Submit or any other button.
 - The AI is told not to answer demographic questions or consent/legal checkboxes. Those are left for you.
 
 ## AI settings
 
-- Default model: Claude Opus 5.5. You can switch to Sonnet 5.5 or Haiku 5.5 (faster and cheaper) on the profile page.
-- If a safety check declines a request, the API automatically retries it on a fallback model (`fallbacks: "default"`). Haiku doesn't support this.
+- **Two providers:** Claude (Anthropic) and OpenAI. Pick your **preferred AI** on the profile page. With **backup** on (the default), the other provider is used when the preferred one has no key or its request fails (outage, rate limit, network error, rejected key). Refusals are not routed to the other provider.
+- **Claude models:** Opus 5.5 (default, best quality), Sonnet 5.5, or Haiku 5.5 (faster and cheaper). If a safety check declines a request, the Claude API retries it on a fallback model (`fallbacks: "default"`). Haiku doesn't support this.
+- **OpenAI models:** type any model ID your account can use (default `gpt-6.3-astra`). Use **Test connection** to confirm it works. Calls use the Responses API with structured JSON output.
 - Job page text sent to the AI is capped at 60,000 characters. This is far more than a normal posting.
 
 ## Known limitations (MVP)

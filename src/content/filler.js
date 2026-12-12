@@ -92,8 +92,8 @@ function ensureStyle() {
   const style = document.createElement('style')
   style.id = 'jaf-style'
   style.textContent = `
-    [data-jaf-state="filled"] { outline: 2px solid #16a34a !important; outline-offset: 2px; }
-    [data-jaf-state="review"] { outline: 2px dashed #f59e0b !important; outline-offset: 2px; }`
+    [data-jaf-state="filled"] { outline: 2px solid #1d5f8a !important; outline-offset: 2px; }
+    [data-jaf-state="review"] { outline: 2px dashed #a1281f !important; outline-offset: 2px; }`
   document.head.appendChild(style)
 }
 

@@ -3,132 +3,194 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Manage Profile · Job Apply Assistant</title>
+  <title>Your profile, Job Apply Assistant</title>
   <link rel="stylesheet" href="styles.css">
 </head>
-<body class="profile-page">
-  <main class="profile">
-    <header class="page-head">
-      <h1>Your profile</h1>
-      <p class="muted">This is the source of truth for every application. It is stored only in this browser.</p>
-    </header>
+<body>
+  <header class="page-head">
+    <div class="page-head-inner">
+      <h1 id="pageTitle">Your profile</h1>
+      <p>Everything here is used to fill job applications. It stays in this browser and is never synced. <span id="completeness"></span></p>
+    </div>
+  </header>
 
-    <section class="card">
-      <h2>Résumé</h2>
-      <p class="muted">Upload your résumé to attach it to applications. Import fills the empty fields below from it.</p>
-      <div class="row">
-        <input type="file" id="resumeFile" accept=".pdf,.doc,.docx,.txt">
-        <span id="resumeName" class="muted"></span>
+  <main class="page">
+    <section class="section" id="resume">
+      <div class="section-intro">
+        <h2>Résumé</h2>
+        <p>The file is attached to applications that ask for a résumé. The AI can also read it and fill the empty fields on this page for you.</p>
       </div>
-      <label>Résumé text (used by the AI; paste it here if your file is not a PDF)
-        <textarea data-key="resumeText" rows="6"></textarea>
-      </label>
-      <button id="importBtn" class="secondary">Import profile from résumé (AI)</button>
+      <div class="section-body">
+        <div class="row">
+          <label class="btn secondary file-btn">Choose file<input type="file" id="resumeFile" accept=".pdf,.doc,.docx,.txt" hidden></label>
+          <span id="resumeName" class="mono muted">No file yet</span>
+        </div>
+        <p class="help">PDF, Word or text, up to 5 MB.</p>
+        <div class="row">
+          <button id="importBtn" class="btn secondary">Fill empty fields from résumé</button>
+        </div>
+        <label>Résumé text <span class="help">The AI reads this when writing. Paste your résumé here if the file is not a PDF.</span>
+          <textarea data-key="resumeText" rows="6"></textarea>
+        </label>
+      </div>
     </section>
 
-    <section class="card">
-      <h2>Personal</h2>
-      <div class="grid">
-        <label>First name <input data-key="firstName"></label>
-        <label>Last name <input data-key="lastName"></label>
-        <label>Email <input data-key="email" type="email"></label>
-        <label>Phone <input data-key="phone" type="tel"></label>
-        <label class="wide">Street address <input data-key="address"></label>
+    <section class="section" id="personal">
+      <div class="section-intro"><h2>Personal details</h2><p>Your email, phone and street address are filled in directly and never sent to the AI.</p></div>
+      <div class="section-body grid">
+        <label>First name <input data-key="firstName" autocomplete="off"></label>
+        <label>Last name <input data-key="lastName" autocomplete="off"></label>
+        <label>Email <input data-key="email" type="email" autocomplete="off" placeholder="maria@mail.com"></label>
+        <label>Phone <input data-key="phone" type="tel" autocomplete="off" placeholder="+63 917 123 4567"></label>
+        <label class="wide">Street address <input data-key="address" autocomplete="off"></label>
         <label>City <input data-key="city"></label>
-        <label>State / Province <input data-key="state"></label>
+        <label>State or province <input data-key="state"></label>
         <label>Postal code <input data-key="postalCode"></label>
         <label>Country <input data-key="country"></label>
       </div>
     </section>
 
-    <section class="card">
-      <h2>Links</h2>
-      <div class="grid">
-        <label>LinkedIn <input data-key="linkedin" type="url"></label>
-        <label>GitHub <input data-key="github" type="url"></label>
-        <label class="wide">Portfolio / website <input data-key="portfolio" type="url"></label>
+    <section class="section" id="links">
+      <div class="section-intro"><h2>Links</h2></div>
+      <div class="section-body grid">
+        <label>LinkedIn <input data-key="linkedin" type="url" placeholder="https://linkedin.com/in/your-name"></label>
+        <label>GitHub <input data-key="github" type="url" placeholder="https://github.com/your-name"></label>
+        <label class="wide">Portfolio or website <input data-key="portfolio" type="url" placeholder="https://your-site.com"></label>
       </div>
     </section>
 
-    <section class="card">
-      <h2>Professional</h2>
-      <div class="grid">
-        <label>Current or target job title <input data-key="currentTitle"></label>
-        <label>Years of experience <input data-key="yearsExperience"></label>
-        <label class="wide">Professional summary <textarea data-key="summary" rows="3"></textarea></label>
-        <label class="wide">Skills (comma separated) <textarea data-key="skills" rows="3"></textarea></label>
+    <section class="section" id="professional">
+      <div class="section-intro"><h2>What you do</h2><p>The summary and skills give the AI something specific to work with. Plain facts work better than adjectives.</p></div>
+      <div class="section-body grid">
+        <label>Current or target job title <input data-key="currentTitle" placeholder="Data Analyst"></label>
+        <label>Years of experience <input data-key="yearsExperience" placeholder="4"></label>
+        <label class="wide">Summary <textarea data-key="summary" rows="3" placeholder="I build sales and inventory dashboards for a retail chain and automate the weekly reports."></textarea></label>
+        <label class="wide">Skills <span class="help">Separate them with commas.</span><textarea data-key="skills" rows="3" placeholder="SQL, Python, Tableau, forecasting"></textarea></label>
       </div>
     </section>
 
-    <section class="card">
-      <div class="section-head"><h2>Employment history</h2><button class="secondary small" data-add="experience">+ Add job</button></div>
-      <p class="muted">Newest first. The first entry is used for "current employer" fields.</p>
-      <div id="experience"></div>
+    <section class="section" id="experience-section">
+      <div class="section-intro"><h2>Work history</h2><p>Newest first. The first job fills "current employer" fields. Write what you did and what changed because of it.</p></div>
+      <div class="section-body">
+        <div id="experience" class="entries"></div>
+        <div><button class="btn secondary small" data-add="experience">Add a job</button></div>
+      </div>
     </section>
 
-    <section class="card">
-      <div class="section-head"><h2>Education</h2><button class="secondary small" data-add="education">+ Add school</button></div>
-      <div id="education"></div>
+    <section class="section" id="education-section">
+      <div class="section-intro"><h2>Education</h2><p>Most recent first.</p></div>
+      <div class="section-body">
+        <div id="education" class="entries"></div>
+        <div><button class="btn secondary small" data-add="education">Add a school</button></div>
+      </div>
     </section>
 
-    <section class="card">
-      <h2>Preferences and eligibility</h2>
-      <div class="grid">
-        <label>Salary expectation <input data-key="salary" placeholder="e.g. 90,000 USD per year"></label>
-        <label>Availability / start date <input data-key="availability" placeholder="e.g. 2 weeks notice"></label>
-        <label>Authorized to work where you are applying?
-          <select data-key="workAuthorization"><option value=""></option><option>Yes</option><option>No</option></select></label>
-        <label>Requires visa sponsorship?
-          <select data-key="sponsorship"><option value=""></option><option>Yes</option><option>No</option></select></label>
+    <section class="section" id="preferences">
+      <div class="section-intro"><h2>Preferences and eligibility</h2><p>These answer the common yes or no questions. Salary is filled in directly and never sent to the AI.</p></div>
+      <div class="section-body grid">
+        <label>Salary expectation <input data-key="salary" placeholder="90,000 USD per year"></label>
+        <label>Availability or start date <input data-key="availability" placeholder="Two weeks after an offer"></label>
+        <label>Allowed to work where you apply?
+          <select data-key="workAuthorization"><option value="">Not set</option><option>Yes</option><option>No</option></select></label>
+        <label>Need visa sponsorship?
+          <select data-key="sponsorship"><option value="">Not set</option><option>Yes</option><option>No</option></select></label>
         <label>Willing to relocate?
-          <select data-key="relocate"><option value=""></option><option>Yes</option><option>No</option></select></label>
-        <label>Work preference
-          <select data-key="workPreference"><option value=""></option><option>Remote</option><option>Hybrid</option><option>On-site</option><option>Flexible</option></select></label>
-        <label class="wide">Other information for the AI
-          <textarea data-key="extraInfo" rows="4" placeholder="Anything that often comes up: certifications, languages, how you heard about jobs, pronouns, preferred answers..."></textarea></label>
+          <select data-key="relocate"><option value="">Not set</option><option>Yes</option><option>No</option></select></label>
+        <label>Work setup
+          <select data-key="workPreference"><option value="">Not set</option><option>Remote</option><option>Hybrid</option><option>On-site</option><option>Flexible</option></select></label>
+        <label class="wide">Other information for the AI <span class="help">Anything forms often ask: certifications, languages, how you found the job, your preferred answers.</span>
+          <textarea data-key="extraInfo" rows="4"></textarea></label>
       </div>
     </section>
 
-    <section class="card">
-      <h2>AI settings</h2>
-      <p class="muted">Your key is stored only in this browser and sent only to api.anthropic.com. Email, phone, street address, and salary are never sent to the AI.</p>
-      <div class="grid">
-        <label>Anthropic API key <input id="apiKey" type="password" autocomplete="off" placeholder="sk-ant-..."></label>
-        <label>Model
-          <select id="model">
-            <option value="claude-opus-5-5">Claude Opus 5.5 (best quality)</option>
-            <option value="claude-sonnet-5-5">Claude Sonnet 5.5 (faster, cheaper)</option>
-            <option value="claude-haiku-5-5">Claude Haiku 5.5 (fastest, cheapest)</option>
-          </select></label>
+    <section class="section" id="ai">
+      <div class="section-intro">
+        <h2>AI settings</h2>
+        <p>Each key is stored in this browser and sent only to its own company. You need at least one.</p>
+      </div>
+      <div class="section-body">
+        <fieldset class="radios">
+          <legend>Which AI to use first</legend>
+          <label class="check"><input type="radio" name="provider" value="anthropic"> Claude</label>
+          <label class="check"><input type="radio" name="provider" value="openai"> OpenAI</label>
+        </fieldset>
+        <label class="check"><input type="checkbox" id="useBackup"> If it fails or has no key, use the other one</label>
+        <p id="providerNote" class="help"></p>
+
+        <div class="provider">
+          <h3>Claude</h3>
+          <div class="stack">
+            <label for="anthropicKey">API key</label>
+            <div class="key"><input id="anthropicKey" type="password" autocomplete="off" placeholder="sk-ant-..."><button class="btn secondary small" data-toggle-key="anthropicKey">Show</button></div>
+          </div>
+          <label>Model
+            <select id="anthropicModel">
+              <option value="claude-opus-5-5">Claude Opus 5.5 (best writing)</option>
+              <option value="claude-sonnet-5-5">Claude Sonnet 5.5 (half the price)</option>
+              <option value="claude-haiku-5-5">Claude Haiku 5.5 (cheapest, fastest)</option>
+            </select></label>
+          <div class="row"><button class="btn secondary small" data-test="anthropic">Test the key</button><span class="small" data-test-result="anthropic"></span></div>
+        </div>
+
+        <div class="provider">
+          <h3>OpenAI</h3>
+          <div class="stack">
+            <label for="openaiKey">API key</label>
+            <div class="key"><input id="openaiKey" type="password" autocomplete="off" placeholder="sk-..."><button class="btn secondary small" data-toggle-key="openaiKey">Show</button></div>
+          </div>
+          <label>Model
+            <select id="openaiModelSelect">
+              <option value="gpt-6.3-astra">GPT-6.3 Astra (newest)</option>
+              <option value="gpt-6.2-astra">GPT-6.2 Astra</option>
+              <option value="gpt-6.2-sol">GPT-6.2 Sol</option>
+              <option value="gpt-5.6-sol">GPT-5.6 Sol</option>
+              <option value="gpt-5.6-terra">GPT-5.6 Terra (cheaper)</option>
+              <option value="gpt-5.6-luna">GPT-5.6 Luna (cheapest, fastest)</option>
+              <option value="gpt-4.1">GPT-4.1 (older)</option>
+              <option value="custom">Other, I will type the model ID</option>
+            </select></label>
+          <input id="openaiModel" aria-label="OpenAI model ID" placeholder="Model ID, for example gpt-5.4-nano" hidden>
+          <div class="row"><button class="btn secondary small" data-test="openai">Test the key</button><span class="small" data-test-result="openai"></span></div>
+        </div>
       </div>
     </section>
   </main>
 
   <footer class="save-bar">
-    <span id="status" class="muted"></span>
-    <button id="saveBtn">Save profile</button>
+    <div class="save-bar-inner">
+      <span id="status" class="muted">Nothing changed yet.</span>
+      <button id="saveBtn" class="btn primary">Save profile</button>
+    </div>
   </footer>
 
   <template id="experience-tpl">
-    <div class="entry grid">
-      <label>Company <input data-field="company"></label>
-      <label>Job title <input data-field="title"></label>
-      <label>Location <input data-field="location"></label>
-      <label>Start <input data-field="startDate" placeholder="e.g. Jan 2022"></label>
-      <label>End <input data-field="endDate" placeholder="e.g. Present"></label>
-      <label class="wide">What you did and achieved <textarea data-field="description" rows="3"></textarea></label>
-      <button class="link danger" data-remove>Remove</button>
+    <div class="entry">
+      <div class="entry-head"><span class="entry-title">New job</span><button class="link danger" data-remove>Remove</button></div>
+      <div class="grid">
+        <label>Company <input data-field="company"></label>
+        <label>Job title <input data-field="title"></label>
+        <label>Location <input data-field="location"></label>
+        <div class="grid">
+          <label>Start <input data-field="startDate" placeholder="Jan 2022"></label>
+          <label>End <input data-field="endDate" placeholder="Present"></label>
+        </div>
+        <label class="wide">What you did <textarea data-field="description" rows="3" placeholder="Built the weekly sales dashboard used by 40 store managers. Cut report prep from 2 days to 2 hours."></textarea></label>
+      </div>
     </div>
   </template>
 
   <template id="education-tpl">
-    <div class="entry grid">
-      <label>School <input data-field="school"></label>
-      <label>Degree <input data-field="degree"></label>
-      <label>Field of study <input data-field="field"></label>
-      <label>Start <input data-field="startDate"></label>
-      <label>End / graduation <input data-field="endDate"></label>
-      <button class="link danger" data-remove>Remove</button>
+    <div class="entry">
+      <div class="entry-head"><span class="entry-title">New school</span><button class="link danger" data-remove>Remove</button></div>
+      <div class="grid">
+        <label>School <input data-field="school"></label>
+        <label>Degree <input data-field="degree"></label>
+        <label>Field of study <input data-field="field"></label>
+        <div class="grid">
+          <label>Start <input data-field="startDate"></label>
+          <label>End <input data-field="endDate"></label>
+        </div>
+      </div>
     </div>
   </template>
 

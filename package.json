@@ -4,13 +4,16 @@
   "private": true,
   "description": "Browser extension that autofills job applications and writes tailored answers with Claude",
   "scripts": {
-    "build": "esbuild src/background.js src/content/content.js src/sidepanel/sidepanel.js src/profile/profile.js --bundle --format=iife --platform=browser --target=chrome114 --outbase=src --outdir=extension/dist",
+    "build": "esbuild src/background.js src/content/content.js src/sidepanel/sidepanel.js src/profile/profile.js --bundle --format=iife --platform=browser --target=chrome114 --minify --outbase=src --outdir=extension/dist",
     "watch": "npm run build -- --watch"
   },
   "dependencies": {
-    "@anthropic-ai/sdk": "^1.20.0"
+    "@anthropic-ai/sdk": "^1.20.0",
+    "openai": "^7.74.0"
   },
   "devDependencies": {
+    "@fontsource/ibm-plex-mono": "^5.3.2",
+    "@fontsource/poppins": "^5.3.1",
     "esbuild": "^0.28.2"
   }
 }

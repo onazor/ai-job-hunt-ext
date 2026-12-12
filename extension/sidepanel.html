@@ -7,36 +7,45 @@
   <link rel="stylesheet" href="styles.css">
 </head>
 <body class="panel">
-  <header class="panel-head">
-    <strong>Job Apply Assistant</strong>
-    <button id="profileBtn" class="link">Manage profile</button>
+  <header>
+    <div class="panel-head">
+      <h1>Job Apply Assistant</h1>
+      <button id="profileBtn" class="link">Profile</button>
+    </div>
+    <p id="setupLine" class="setup-line"></p>
   </header>
 
-  <section class="card job-card">
-    <div id="jobInfo" class="muted">No job read yet.</div>
+  <section class="job" aria-label="Job you are applying for">
+    <p id="jobTitle" class="job-title">No job picked yet</p>
+    <p id="jobMeta" class="job-meta">Read it from the job page, or paste the description.</p>
     <div class="row">
-      <button id="readJobBtn" class="secondary small">Read job posting from page</button>
-      <button id="pasteJobBtn" class="link small">or paste it</button>
+      <button id="readJobBtn" class="btn secondary small">Read job from page</button>
+      <button id="pasteJobBtn" class="link muted">Paste description</button>
     </div>
-    <div id="pasteBox" hidden>
-      <textarea id="pasteText" rows="5" placeholder="Paste the job title, company, and description here"></textarea>
-      <button id="usePasteBtn" class="small">Use this job description</button>
+    <div id="pasteBox" class="paste" hidden>
+      <label>Job description
+        <textarea id="pasteText" rows="6" placeholder="Senior Data Analyst at Acme. You will build dashboards..."></textarea>
+      </label>
+      <div class="row">
+        <button id="usePasteBtn" class="btn primary small">Use this description</button>
+        <button id="cancelPasteBtn" class="link muted">Cancel</button>
+      </div>
     </div>
   </section>
 
-  <nav class="actions">
-    <button data-action="autofill">Autofill application</button>
-    <button data-action="responses">Generate responses</button>
-    <button data-action="cover">Cover letter</button>
-    <button data-action="review" class="secondary">Review fields</button>
+  <nav class="tabs" aria-label="Steps">
+    <button class="link" data-tab="autofill" aria-current="page">Autofill</button>
+    <button class="link" data-tab="answers">Answers</button>
+    <button class="link" data-tab="cover">Cover letter</button>
+    <button class="link" data-tab="review">Review</button>
   </nav>
 
-  <div id="status" class="status" hidden></div>
-  <main id="view"></main>
+  <p id="status" class="status" role="status" hidden></p>
+  <main id="view" class="view"></main>
 
-  <footer class="panel-foot muted">
-    Nothing is ever submitted for you. Check every field before you click Submit.
-    <button id="clearBtn" class="link small">Clear highlights</button>
+  <footer class="panel-foot">
+    <span>Nothing is submitted for you. Check every field before you click Submit.</span>
+    <button id="clearBtn" class="link muted">Clear outlines</button>
   </footer>
 
   <script src="dist/sidepanel/sidepanel.js"></script>
